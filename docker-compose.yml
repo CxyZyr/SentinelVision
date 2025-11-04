@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # Nginx代理服务
+  nginx:
+    image: nginx:alpine
+    container_name: sentinel-vision-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx-docker.conf:/etc/nginx/nginx.conf:ro
+      - ./images:/var/www/images:ro
+      - nginx_logs:/var/log/nginx
+    depends_on:
+      - sentinel-vision-app
+    restart: unless-stopped
+    networks:
+      - sentinel-network
+
+  # Sentinel Vision应用服务
+  sentinel-vision-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinel-vision-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./images:/app/images
+      - ./vision_platform.db:/app/vision_platform.db
+      - ./config:/app/config
+    environment:
+      # 存储路径配置（Docker环境）
+      - IMAGES_STORAGE_PATH=/app/images
+      - DATABASE_STORAGE_PATH=/app
+      - CACHE_STORAGE_PATH=/app/images/cache
+      - LOGS_STORAGE_PATH=/app/logs
+      - IMAGES_URL_PREFIX=/images
+      
+      # 数据库配置
+      - DATABASE_FILENAME=vision_platform.db
+      
+      # API服务配置
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_RELOAD=false
+      - API_LOG_LEVEL=info
+      
+      # 应用配置
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+    restart: unless-stopped
+    networks:
+      - sentinel-network
+
+volumes:
+  nginx_logs:
+
+networks:
+  sentinel-network:
+    driver: bridge 

@@ -1,0 +1,76 @@
+# Sentinel Vision 存储配置环境变量示例
+
+# ===========================================
+# 存储路径配置
+# ===========================================
+
+# 图像存储路径 (默认: images)
+# 本地开发: images
+# Docker: /app/images  
+# 云服务: /data/sentinel/images
+IMAGES_STORAGE_PATH=images
+
+# 数据库存储路径 (默认: .)
+# 本地开发: .
+# Docker: /app/data
+# 云服务: /data/sentinel/db
+DATABASE_STORAGE_PATH=.
+
+# 缓存存储路径 (默认: images/cache)
+# 本地开发: images/cache
+# Docker: /app/images/cache
+# 云服务: /data/sentinel/cache
+CACHE_STORAGE_PATH=images/cache
+
+# 日志存储路径 (默认: logs)
+# 本地开发: logs
+# Docker: /app/logs
+# 云服务: /data/sentinel/logs
+LOGS_STORAGE_PATH=logs
+
+# ===========================================
+# URL配置
+# ===========================================
+
+# 图像URL前缀 (默认: /images)
+IMAGES_URL_PREFIX=/images
+
+# ===========================================
+# 数据库配置
+# ===========================================
+
+# 数据库文件名 (默认: vision_platform.db)
+DATABASE_FILENAME=vision_platform.db
+
+# 完整数据库URL (可选，如果设置则忽略上述路径配置)
+# SQLite示例: sqlite:///./vision_platform.db
+# PostgreSQL示例: postgresql://user:password@localhost/dbname
+# DATABASE_URL=sqlite:///./vision_platform.db
+
+# ===========================================
+# 应用配置
+# ===========================================
+
+# 环境类型 (development/production)
+ENVIRONMENT=development
+
+# Python路径
+PYTHONPATH=/app
+PYTHONUNBUFFERED=1
+
+# ===========================================
+# API服务配置
+# ===========================================
+
+# API服务主机 (默认: 0.0.0.0)
+API_HOST=0.0.0.0
+
+# API服务端口 (默认: 8000)
+API_PORT=8000
+
+# 是否启用热重载 (默认: true)
+API_RELOAD=true
+
+# 日志级别 (默认: info)
+# 可选: debug, info, warning, error, critical
+API_LOG_LEVEL=info 

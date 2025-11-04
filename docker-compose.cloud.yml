@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # Nginx代理服务
+  nginx:
+    image: nginx:alpine
+    container_name: sentinel-vision-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx-docker.conf:/etc/nginx/nginx.conf:ro
+      # 云环境存储挂载 - 需要根据云服务提供商调整
+      - /data/sentinel/images:/var/www/images:ro
+      - nginx_logs:/var/log/nginx
+    depends_on:
+      - sentinel-vision-app
+    restart: unless-stopped
+    networks:
+      - sentinel-network
+    environment:
+      # nginx环境变量（如果需要）
+      - NGINX_HOST=localhost
+      - NGINX_PORT=80
+
+  # Sentinel Vision应用服务
+  sentinel-vision-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinel-vision-app
+    ports:
+      - "8000:8000"
+    volumes:
+      # 云环境存储挂载
+      - /data/sentinel/images:/app/images
+      - /data/sentinel/db:/app/data
+      - /data/sentinel/cache:/app/images/cache
+      - /data/sentinel/logs:/app/logs
+      - ./config:/app/config
+    environment:
+      # 存储路径配置
+      - IMAGES_STORAGE_PATH=/app/images
+      - DATABASE_STORAGE_PATH=/app/data
+      - CACHE_STORAGE_PATH=/app/images/cache
+      - LOGS_STORAGE_PATH=/app/logs
+      - IMAGES_URL_PREFIX=/images
+      
+      # 数据库配置
+      - DATABASE_FILENAME=vision_platform.db
+      
+      # API服务配置
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_RELOAD=false
+      - API_LOG_LEVEL=info
+      
+      # 应用配置
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+    restart: unless-stopped
+    networks:
+      - sentinel-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/system/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  nginx_logs:
+
+networks:
+  sentinel-network:
+    driver: bridge
+
+# 云环境部署说明：
+# 1. 确保云服务器上存在以下目录：
+#    - /data/sentinel/images (图像存储)
+#    - /data/sentinel/db (数据库存储)
+#    - /data/sentinel/cache (缓存存储) 
+#    - /data/sentinel/logs (日志存储)
+#
+# 2. 目录权限设置：
+#    sudo mkdir -p /data/sentinel/{images,db,cache,logs}
+#    sudo chown -R 1000:1000 /data/sentinel
+#    sudo chmod -R 755 /data/sentinel
+#
+# 3. 部署命令：
+#    docker-compose -f docker-compose.cloud.yml up -d
+#
+# 4. 如果使用云存储服务（如NFS、对象存储）：
+#    请将上述路径替换为相应的挂载点 
